@@ -1,21 +1,23 @@
 # Preparação para Coolify
 
-A branch `coolify/prep` adiciona uma stack de produção em `compose.coolify.yaml`. Ela contém interface estática com Nginx, API ASP.NET, PostgreSQL com volume persistente e tarefas de manutenção separadas para migration e bootstrap.
+A branch `coolify/managed-postgres` mantém a interface estática com Nginx, a API ASP.NET e as tarefas de manutenção em `compose.coolify.yaml`. O PostgreSQL é um recurso standalone do Coolify, separado da stack da aplicação.
 
-## Coolify
+## Recursos do Coolify
 
-1. No recurso existente, use a branch `coolify/prep` e o arquivo `/compose.coolify.yaml`.
-2. Gere uma senha aleatória longa, somente com letras e números, e defina `POSTGRES_PASSWORD` como secret no Coolify. Não use o valor de exemplo nem publique a porta 5432.
-3. Configure um domínio HTTPS no serviço `web`, porta interna 80. Deixe `api`, `db`, `migrate` e `bootstrap` sem domínio público.
-4. Faça o build e deploy inicial sem compartilhar o endereço com usuários. O volume `van_escolar_pg` mantém os dados do PostgreSQL entre deploys.
+1. Crie PostgreSQL standalone no mesmo projeto, ambiente, servidor e destino de rede da aplicação. Use PostgreSQL 17 para manter a mesma versão do compose original e defina o banco inicial como `vanescolar`.
+2. Inicie o banco e aguarde o estado saudável. Mantenha a rede privada, sem publicar a porta 5432.
+3. Copie o Postgres URL (internal) do recurso e salve-o como variável secreta `DATABASE_URL) no app. O valor é lido diretamente pelo ASP.NET e usado para a API, migrations e bootstrap.
+4. No app Compose, habilite **Connect To Predefined Network** para que a stack alcance o banco na rede `coolify`. A app e o banco precisam compartilhar o mesmo servidor e destino.
+5. Mantenha `/compose.coolify.yaml` como arquivo de Compose. Configure um domínio HTTPS somente para o serviço `web`, na porta interna 80. Não atribua domínio a `api`, `migrate` ou `bootstrap`.
+6. Ative backups agendados do PostgreSQL no Coolify, prefira armazenamento fora do servidor e teste uma restauração antes de inserir dados reais.
 
 ## Primeiro provisionamento
 
-A migration inicial é criada por uma GitHub Action nesta branch e submetida como commit à própria branch. Confirme que o commit da migration existe antes do deploy.
+A migration inicial foi gerada pela GitHub Action e já está na branch de preparo. Confirme que o commit de migration está presente na branch que será implantada.
 
-Com a stack no ar, faça backup do banco vazio e execute a tarefa `migrate` com o perfil `maintenance` uma única vez. Depois, defina temporariamente `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` (mínimo 12 caracteres) e `BOOTSTRAP_OPERATION_NAME` como secrets/variáveis de runtime, execute a tarefa `bootstrap` com o perfil `maintenance` uma única vez e remova os valores de bootstrap do Coolify. O bootstrap só pode ser executado uma vez por operação.
+Com o banco saudável e `DATABASE_URL` configurada, faça o primeiro deploy privado. Depois execute a tarefa `migrate` com o perfil `maintenance` uma única vez. Defina temporariamente `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` (mínimo 12 caracteres) e `BOOTSTRAP_OPERATION_NAME` como variáveis no Coolify, execute a tarefa `bootstrap` com o perfil `maintenance` uma única vez e remova os valores de bootstrap depois. O bootstrap só pode ser executado uma vez por operação.
 
-Não execute `migrate` em cada inicialização da API. Antes de migrations futuras, faça backup e revise o SQL gerado. Ative backups diários em armazenamento fora do servidor e teste a restauração antes de inserir dados reais.
+Não execute `migrate` em cada inicialização da API. Antes de migrations futuras, faça backup e revise o SQL gerado.
 
 ## Verificação antes de uso real
 
