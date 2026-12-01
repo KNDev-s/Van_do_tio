@@ -1,0 +1,44 @@
+name: Generate initial EF migration
+
+on:
+  push:
+    branches:
+      - coolify/prep
+    paths:
+      - .github/workflows/generate-coolify-migration.yml
+
+permissions:
+  contents: write
+
+jobs:
+  migration:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out preparation branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: coolify/prep
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore EF tool
+        run: dotnet tool restore
+
+      - name: Restore API packages
+        run: dotnet restore apps/api/VanEscolar.Api.csproj
+
+      - name: Generate initial migration
+        env:
+          ConnectionStrings__MainDb: Host=localhost;Port=5432;Database=vanescolar;Username=vanescolar;Password=temporary-placeholder
+        run: dotnet ef migrations add InitialPilot --project apps/api/VanEscolar.Api.csproj --startup-project apps/api/VanEscolar.Api.csproj --output-dir Data/Migrations
+
+      - name: Commit migration to preparation branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/api/Data/Migrations
+          git commit -m "db: generate initial EF migration"
+          git push origin HEAD:coolify/prep

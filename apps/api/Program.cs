@@ -2,6 +2,7 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using VanEscolar.Api.Data;
 using VanEscolar.Api.Domain;
@@ -10,6 +11,13 @@ using VanEscolar.Api.Infrastructure;
 var bootstrapOwner = args.Contains("--bootstrap-owner", StringComparer.Ordinal);
 var builder = WebApplication.CreateBuilder(args.Where(x => x != "--bootstrap-owner").ToArray());
 var connection = builder.Configuration.GetConnectionString("MainDb") ?? throw new InvalidOperationException("ConnectionStrings__MainDb obrigatório.");
+builder.Services.Configure<ForwardedHeadersOptions>(options => {
+  options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+  options.ForwardLimit = 1;
+  // Coolify's proxy is the only public ingress; the API has no public domain or host port.
+  options.KnownNetworks.Clear();
+  options.KnownProxies.Clear();
+});
 builder.Services.AddDbContext<VanDb>(o => o.UseNpgsql(connection));
 builder.Services.AddIdentity<AppUser, IdentityRole<Guid>>(options => {
   options.User.RequireUniqueEmail = true;
@@ -43,7 +51,11 @@ builder.Services.AddRateLimiter(o => {
 });
 var app = builder.Build();
 if (bootstrapOwner) { await Bootstrap.CreateOwner(app.Services); return; }
-if (!app.Environment.IsDevelopment()) { app.UseHsts(); app.UseHttpsRedirection(); }
+if (!app.Environment.IsDevelopment()) {
+  app.UseForwardedHeaders();
+  app.UseHsts();
+  app.UseHttpsRedirection();
+}
 app.UseExceptionHandler();
 app.Use(async (ctx, next) => {
   if (ctx.Request.Path.StartsWithSegments("/api")) ctx.Response.Headers.CacheControl = "no-store";
