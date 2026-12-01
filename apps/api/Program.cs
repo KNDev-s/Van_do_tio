@@ -10,7 +10,7 @@ using VanEscolar.Api.Features;
 using VanEscolar.Api.Infrastructure;
 var bootstrapOwner = args.Contains("--bootstrap-owner", StringComparer.Ordinal);
 var builder = WebApplication.CreateBuilder(args.Where(x => x != "--bootstrap-owner").ToArray());
-var connection = builder.Configuration.GetConnectionString("MainDb") ?? throw new InvalidOperationException("ConnectionStrings__MainDb obrigatório.");
+var connection = DatabaseConnection.GetConnectionString(builder.Configuration);
 builder.Services.Configure<ForwardedHeadersOptions>(options => {
   options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
   options.ForwardLimit = 1;
