@@ -27,6 +27,9 @@ jobs:
       - name: Restore EF tool
         run: dotnet tool restore
 
+      - name: Restore API packages
+        run: dotnet restore apps/api/VanEscolar.Api.csproj
+
       - name: Generate initial migration
         env:
           ConnectionStrings__MainDb: Host=localhost;Port=5432;Database=vanescolar;Username=vanescolar;Password=temporary-placeholder
