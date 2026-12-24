@@ -14,6 +14,9 @@ public static class Access {
     var tenant = await db.Tenants.AsNoTracking().SingleOrDefaultAsync(x => x.Id == membership.TenantId);
     return tenant is null ? null : new TenantAccess(tenant.Id, uid, tenant.DisplayName);
   }
+  // O administrador da plataforma é o dono da primeira operação (a criada no primeiro deploy).
+  public static async Task<bool> IsPlatformAdmin(VanDb db, Guid tenantId) =>
+    tenantId == await db.Tenants.OrderBy(x => x.CreatedAtUtc).ThenBy(x => x.Id).Select(x => x.Id).FirstOrDefaultAsync();
   public static IResult Denied() => Results.Problem(title: "Acesso negado", detail: "Você não possui acesso a esta operação.", statusCode: 403);
   public static IResult Invalid(string message) => Results.Problem(title: "Dados inválidos", detail: message, statusCode: 400);
   public static IResult Missing() => Results.Problem(title: "Não encontrado", detail: "Registro não encontrado nesta operação.", statusCode: 404);

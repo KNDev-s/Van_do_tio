@@ -5,7 +5,9 @@ export type Charge = { id: string; studentId: string; studentName: string; compe
 export type Expense = { id: string; category: string; description: string; amount: number; date: string; status: string };
 export type Absence = { id: string; studentName: string; studentId: string; date: string; period: string; reason: string; acknowledged: boolean };
 export type Summary = { activeStudents: number; activeSchools: number; expected: number; received: number; outstanding: number; overdue: number; expenses: number; balance: number; absencesToday: number };
-export type Session = { email: string; operationName: string };
+export type Session = { email: string; operationName: string; isAdmin: boolean };
+export type Client = { id: string; operationName: string; email: string; createdAtUtc: string };
+export type Payment = { id: string; amount: number; method: string; paidAtUtc: string };
 export class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
 let csrf: string | null = null;
 async function getCsrf(): Promise<string> {
@@ -29,11 +31,14 @@ export async function request<T>(path: string, method = 'GET', body?: unknown): 
   if (resp.status === 204) return undefined as T;
   return resp.json() as Promise<T>;
 }
+export type Kind = 'schools' | 'students' | 'contracts' | 'charges' | 'expenses' | 'absences';
 export const api = {
   me: () => request<Session>('/auth/me'),
   // O token CSRF é vinculado ao usuário: o obtido antes do login deixa de valer depois dele.
   login: async (email: string, password: string) => { const session = await request<Session>('/auth/login', 'POST', { email, password }); csrf = null; return session; },
   logout: async () => { await request<void>('/auth/logout', 'POST', {}); csrf = null; },
+  clients: () => request<Client[]>('/admin/clients'),
+  addClient: (input: unknown) => request<void>('/admin/clients', 'POST', input),
   schools: () => request<School[]>('/schools'),
   addSchool: (name: string, address: string) => request<School>('/schools', 'POST', { name, address }),
   students: () => request<Student[]>('/students'),
@@ -48,6 +53,9 @@ export const api = {
   absences: (date: string) => request<Absence[]>(`/absences?date=${encodeURIComponent(date)}`),
   addAbsence: (input: unknown) => request<Absence>('/absences', 'POST', input),
   acknowledge: (id: string) => request<void>(`/absences/${id}/acknowledge`, 'POST', {}),
+  update: (kind: Kind, id: string, input: unknown) => request<void>(`/${kind}/${id}`, 'PUT', input),
+  remove: (kind: Kind | 'payments', id: string) => request<void>(`/${kind}/${id}`, 'DELETE'),
+  payments: (chargeId: string) => request<Payment[]>(`/charges/${chargeId}/payments`),
   summary: (month: string) => request<Summary>(`/dashboard/summary?month=${encodeURIComponent(month)}`),
 };
 export const money = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0);
