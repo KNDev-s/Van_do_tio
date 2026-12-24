@@ -1,9 +1,13 @@
 services:
-  api:
+  # O nome "van-api" evita colisão com outros serviços "api" na rede compartilhada do Coolify.
+  van-api:
     build:
       context: ./apps/api
       dockerfile: Dockerfile
     restart: unless-stopped
+    depends_on:
+      setup:
+        condition: service_completed_successfully
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
@@ -17,37 +21,22 @@ services:
       dockerfile: Dockerfile.coolify
     restart: unless-stopped
     depends_on:
-      api:
+      van-api:
         condition: service_started
     expose:
       - "80"
 
-  migrate:
-    profiles: ["maintenance"]
-    build:
-      context: .
-      dockerfile: apps/api/Dockerfile.migrations
-    restart: "no"
-    environment:
-      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to the Coolify PostgreSQL internal URL}
-    command:
-      - database
-      - update
-      - --project
-      - apps/api/VanEscolar.Api.csproj
-      - --startup-project
-      - apps/api/VanEscolar.Api.csproj
-
-  bootstrap:
-    profiles: ["maintenance"]
+  # Roda uma vez por deploy: migrations pendentes e, se ainda não existir, o proprietário.
+  setup:
     build:
       context: ./apps/api
       dockerfile: Dockerfile
     restart: "no"
+    exclude_from_hc: true
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to the Coolify PostgreSQL internal URL}
       BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
       BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
       BOOTSTRAP_OPERATION_NAME: ${BOOTSTRAP_OPERATION_NAME:-Van Escolar Piloto}
-    command: ["--bootstrap-owner"]
+    command: ["--setup"]
