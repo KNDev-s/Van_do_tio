@@ -44,7 +44,12 @@ expect(await request(`/schools/${s2.id}`,'PUT',{name:`Crud editada ${stamp}`,add
 const kid={fullName:`Aluno Crud ${stamp}`,schoolId:s2.id,shift:'Tarde',pickupAddress:'Rua A, 1',dropoffAddress:'Rua B, 2',guardianName:'Responsável Dois',guardianPhone:'11888888888'};
 const st2=expect(await request('/students','POST',kid),201);
 expect(await request(`/students/${st2.id}`,'PUT',{...kid,fullName:`Aluno Editado ${stamp}`,guardianName:'Responsável Editado'}),204);
-assert.equal(expect(await request('/students'),200).find(x=>x.id===st2.id).guardianName,'Responsável Editado');
+const edited=expect(await request('/students'),200).find(x=>x.id===st2.id);
+assert.equal(edited.guardianName,'Responsável Editado');
+assert.equal(edited.dropoffAddress,'Rua D, 400'); // desembarque = endereço da escola
+expect(await request(`/schools/${s2.id}`,'PUT',{name:`Crud editada ${stamp}`,address:'Rua E, 500'}),204);
+assert.equal(expect(await request('/students'),200).find(x=>x.id===st2.id).dropoffAddress,'Rua E, 500');
+expect(await request(`/students/${st2.id}`,'PUT',{...kid,shift:'Noite'}),400);
 expect(await request(`/schools/${s2.id}`,'DELETE'),409);
 const terms={studentId:st2.id,monthlyAmount:200,dueDay:10,startsOn:`${month}-01`,installments:12};
 const k2=expect(await request('/contracts','POST',terms),201);

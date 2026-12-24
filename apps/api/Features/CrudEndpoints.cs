@@ -17,6 +17,7 @@ public static class CrudEndpoints {
       if (name.Length is < 2 or > 120 || address.Length is < 4 or > 240) return Access.Invalid("Informe nome e endereço válidos da escola.");
       if (await db.Schools.AnyAsync(x => x.TenantId == a.TenantId && x.Id != id && x.Name.ToLower() == name.ToLower())) return Access.Conflict("Esta escola já está cadastrada.");
       item.Name = name; item.Address = address;
+      foreach (var pupil in await db.Students.Where(x => x.TenantId == a.TenantId && x.SchoolId == id).ToListAsync()) pupil.DropoffAddress = address;
       Access.Audit(db, a, "Update", "School", id); await db.SaveChangesAsync();
       return Results.NoContent();
     });
@@ -34,11 +35,12 @@ public static class CrudEndpoints {
       var s = await db.Students.SingleOrDefaultAsync(x => x.Id == id && x.TenantId == a.TenantId);
       if (s is null) return Access.Missing();
       if (input.FullName?.Trim().Length is not >= 3 or > 150 || input.GuardianName?.Trim().Length is not >= 3 or > 150 || input.GuardianPhone?.Trim().Length is not >= 8 or > 30 ||
-          input.PickupAddress?.Trim().Length is not >= 4 or > 240 || input.DropoffAddress?.Trim().Length is not >= 4 or > 240 ||
-          input.Shift is not ("Manhã" or "Tarde" or "Integral" or "Noite")) return Access.Invalid("Verifique os dados do aluno e responsável.");
-      if (!await db.Schools.AnyAsync(x => x.Id == input.SchoolId && x.TenantId == a.TenantId && x.Active)) return Access.Invalid("Escola inválida.");
+          input.PickupAddress?.Trim().Length is not >= 4 or > 240 || 
+          input.Shift is not ("Manhã" or "Tarde" or "Integral")) return Access.Invalid("Verifique os dados do aluno e responsável.");
+      var school = await db.Schools.AsNoTracking().SingleOrDefaultAsync(x => x.Id == input.SchoolId && x.TenantId == a.TenantId && x.Active);
+      if (school is null) return Access.Invalid("Escola inválida.");
       s.FullName = input.FullName.Trim(); s.SchoolId = input.SchoolId; s.Shift = input.Shift;
-      s.PickupAddress = input.PickupAddress.Trim(); s.DropoffAddress = input.DropoffAddress.Trim();
+      s.PickupAddress = input.PickupAddress.Trim(); s.DropoffAddress = school.Address; // o desembarque é sempre na escola
       var guardian = await (from sg in db.StudentGuardians join gd in db.Guardians on sg.GuardianId equals gd.Id
         where sg.TenantId == a.TenantId && gd.TenantId == a.TenantId && sg.StudentId == id select gd).FirstOrDefaultAsync();
       if (guardian is not null) { guardian.FullName = input.GuardianName.Trim(); guardian.Phone = input.GuardianPhone.Trim(); }
