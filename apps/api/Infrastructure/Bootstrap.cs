@@ -60,7 +60,7 @@ public static class Bootstrap {
     }
   }
 
-  private static async Task Create(VanDb db, UserManager<AppUser> users, string email, string password, string operation) {
+  internal static async Task Create(VanDb db, UserManager<AppUser> users, string email, string password, string operation) {
     await using var tx = await db.Database.BeginTransactionAsync();
     var owner = new AppUser { UserName = email, Email = email, EmailConfirmed = true }; // Operator provisioned the pilot owner out of band.
     var result = await users.CreateAsync(owner, password);

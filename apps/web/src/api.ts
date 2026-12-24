@@ -5,7 +5,8 @@ export type Charge = { id: string; studentId: string; studentName: string; compe
 export type Expense = { id: string; category: string; description: string; amount: number; date: string; status: string };
 export type Absence = { id: string; studentName: string; studentId: string; date: string; period: string; reason: string; acknowledged: boolean };
 export type Summary = { activeStudents: number; activeSchools: number; expected: number; received: number; outstanding: number; overdue: number; expenses: number; balance: number; absencesToday: number };
-export type Session = { email: string; operationName: string };
+export type Session = { email: string; operationName: string; isAdmin: boolean };
+export type Client = { id: string; operationName: string; email: string; createdAtUtc: string };
 export type Payment = { id: string; amount: number; method: string; paidAtUtc: string };
 export class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
 let csrf: string | null = null;
@@ -36,6 +37,8 @@ export const api = {
   // O token CSRF é vinculado ao usuário: o obtido antes do login deixa de valer depois dele.
   login: async (email: string, password: string) => { const session = await request<Session>('/auth/login', 'POST', { email, password }); csrf = null; return session; },
   logout: async () => { await request<void>('/auth/logout', 'POST', {}); csrf = null; },
+  clients: () => request<Client[]>('/admin/clients'),
+  addClient: (input: unknown) => request<void>('/admin/clients', 'POST', input),
   schools: () => request<School[]>('/schools'),
   addSchool: (name: string, address: string) => request<School>('/schools', 'POST', { name, address }),
   students: () => request<Student[]>('/students'),

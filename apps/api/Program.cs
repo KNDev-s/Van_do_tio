@@ -99,15 +99,16 @@ app.MapPost("/api/v1/auth/login", async (LoginInput input, SignInManager<AppUser
   var tenant = membership is null ? null : await db.Tenants.AsNoTracking().SingleOrDefaultAsync(x => x.Id == membership.TenantId);
   if (tenant is null) { await signIn.SignOutAsync(); return Access.Denied(); }
   ctx.Response.Headers.CacheControl = "no-store";
-  return Results.Ok(new { email = user.Email, operationName = tenant.DisplayName });
+  return Results.Ok(new { email = user.Email, operationName = tenant.DisplayName, isAdmin = await Access.IsPlatformAdmin(db, tenant.Id) });
 }).AllowAnonymous().RequireRateLimiting("login");
 app.MapGet("/api/v1/auth/me", async (HttpContext ctx, VanDb db) => {
   var access = await Access.Resolve(ctx, db); if (access is null) return Access.Denied();
   ctx.Response.Headers.CacheControl = "no-store";
-  return Results.Ok(new { email = ctx.User.Identity?.Name, operationName = access.OperationName });
+  return Results.Ok(new { email = ctx.User.Identity?.Name, operationName = access.OperationName, isAdmin = await Access.IsPlatformAdmin(db, access.TenantId) });
 }).RequireAuthorization();
 app.MapPost("/api/v1/auth/logout", async (SignInManager<AppUser> signIn) => { await signIn.SignOutAsync(); return Results.NoContent(); }).RequireAuthorization();
 app.MapPilotFeatures();
 app.MapCrudFeatures();
+app.MapAdminFeatures();
 app.Run();
 public sealed record LoginInput(string Email, string Password);

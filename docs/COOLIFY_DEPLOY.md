@@ -21,7 +21,9 @@ O `setup` aplica migrations pendentes automaticamente. Isso é adequado ao ambie
 
 ## Criar o acesso de um cliente
 
-No Coolify, abra o app > Terminal, escolha o contêiner `van-api` e execute:
+Entre com o primeiro acesso (o criado no deploy), abra **Clientes** > **Novo cliente** e preencha nome da operação, e-mail e senha. Só esse primeiro acesso vê a tela.
+
+Alternativa pelo servidor: no Coolify, abra o app > Terminal, escolha o contêiner `van-api` e execute:
 
 ```
 dotnet VanEscolar.Api.dll --add-owner

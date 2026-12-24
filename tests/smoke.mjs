@@ -20,7 +20,12 @@ const expect = (r, code) => {assert.equal(r.status,code,JSON.stringify(r.data));
 csrf = expect(await request('/auth/antiforgery'),200).token;
 expect(await request('/auth/login','POST',{email:process.env.SMOKE_EMAIL,password:process.env.SMOKE_PASSWORD}),200);
 csrf = expect(await request('/auth/antiforgery'),200).token; // o token muda com o usuário logado
-expect(await request('/auth/me'),200);
+assert.equal(expect(await request('/auth/me'),200).isAdmin,true); // SMOKE_EMAIL é o primeiro acesso (administrador)
+const client={email:`cliente-${randomUUID().slice(0,8)}@exemplo.com`,operationName:'Cliente Teste',password:`Aa1!${randomUUID()}`};
+expect(await request('/admin/clients','POST',{...client,password:'fraca'}),400);
+expect(await request('/admin/clients','POST',client),204);
+expect(await request('/admin/clients','POST',client),409);
+assert.ok(expect(await request('/admin/clients'),200).some(x=>x.email===client.email));
 const stamp=randomUUID().slice(0,8);
 const school=expect(await request('/schools','POST',{name:`Smoke Test ${stamp}`,address:'Rua de teste 101, São Paulo'}),201);
 const student=expect(await request('/students','POST',{fullName:`Aluno Teste ${stamp}`,schoolId:school.id,shift:'Manhã',pickupAddress:'Rua A, 1',dropoffAddress:'Rua B, 2',guardianName:'Responsável Exemplo',guardianPhone:'11999999999'}),201);
@@ -79,6 +84,9 @@ if (process.env.SMOKE_OTHER_EMAIL) {
   csrf = expect(await request('/auth/antiforgery'),200).token;
   expect(await request('/auth/login','POST',{email:process.env.SMOKE_OTHER_EMAIL,password:process.env.SMOKE_OTHER_PASSWORD}),200);
   csrf = expect(await request('/auth/antiforgery'),200).token;
+  assert.equal(expect(await request('/auth/me'),200).isAdmin,false);
+  expect(await request('/admin/clients'),403);
+  expect(await request('/admin/clients','POST',client),403);
   for (const path of ['/schools','/students','/contracts',`/charges?month=${month}`]) assert.deepEqual(expect(await request(path),200),[],`Outro acesso enxergou ${path}`);
   expect(await request(`/schools/${school.id}`,'PUT',{name:'Invasao',address:'Rua X, 1'}),404);
   expect(await request(`/schools/${school.id}`,'DELETE'),404);
