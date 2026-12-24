@@ -78,6 +78,7 @@ if (process.env.SMOKE_OTHER_EMAIL) {
   cookies.clear();
   csrf = expect(await request('/auth/antiforgery'),200).token;
   expect(await request('/auth/login','POST',{email:process.env.SMOKE_OTHER_EMAIL,password:process.env.SMOKE_OTHER_PASSWORD}),200);
+  csrf = expect(await request('/auth/antiforgery'),200).token;
   for (const path of ['/schools','/students','/contracts',`/charges?month=${month}`]) assert.deepEqual(expect(await request(path),200),[],`Outro acesso enxergou ${path}`);
   expect(await request(`/schools/${school.id}`,'PUT',{name:'Invasao',address:'Rua X, 1'}),404);
   expect(await request(`/schools/${school.id}`,'DELETE'),404);
