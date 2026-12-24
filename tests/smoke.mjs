@@ -35,4 +35,11 @@ const twice=expect(await request(`/charges/${charge.id}/payments`,'POST',pay),20
 const after=expect(await request(`/charges?month=${month}`),200).find(x=>x.id===charge.id);assert.equal(after.status,'Paid');
 expect(await request('/auth/logout','POST',{}),204);
 const unauth=await request('/auth/me');assert.equal(unauth.status,401);
+if (process.env.SMOKE_OTHER_EMAIL) {
+  cookies.clear();
+  csrf = expect(await request('/auth/antiforgery'),200).token;
+  expect(await request('/auth/login','POST',{email:process.env.SMOKE_OTHER_EMAIL,password:process.env.SMOKE_OTHER_PASSWORD}),200);
+  for (const path of ['/schools','/students','/contracts',`/charges?month=${month}`]) assert.deepEqual(expect(await request(path),200),[],`Outro acesso enxergou ${path}`);
+  console.log('ISOLAMENTO OK: o segundo acesso não vê os dados do primeiro.');
+}
 console.log('SMOKE OK (staging): login, CRUD mínimo, billing idempotente, pagamento idempotente, logout.');

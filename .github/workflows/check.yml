@@ -65,6 +65,9 @@ jobs:
           dll="$PWD/apps/api/bin/Release/net10.0/VanEscolar.Api.dll"
           dotnet "$dll" --setup
           dotnet "$dll" --setup
+          export SMOKE_OTHER_EMAIL=cliente@example.com
+          export SMOKE_OTHER_PASSWORD="Ci!$(openssl rand -hex 12)Bb2"
+          printf '%s\n%s\n%s\n' "$SMOKE_OTHER_EMAIL" "Cliente CI" "$SMOKE_OTHER_PASSWORD" | dotnet "$dll" --add-owner
           dotnet "$dll" --urls http://localhost:5182 > api.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://localhost:5182/health/ready && break; sleep 2; done
           ALLOW_MUTATING_SMOKE=1 BASE_URL=http://localhost:5182 SMOKE_EMAIL="$BOOTSTRAP_ADMIN_EMAIL" SMOKE_PASSWORD="$BOOTSTRAP_ADMIN_PASSWORD" node tests/smoke.mjs || { cat api.log; exit 1; }

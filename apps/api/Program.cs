@@ -10,7 +10,8 @@ using VanEscolar.Api.Features;
 using VanEscolar.Api.Infrastructure;
 var bootstrapOwner = args.Contains("--bootstrap-owner", StringComparer.Ordinal);
 var setup = args.Contains("--setup", StringComparer.Ordinal);
-var builder = WebApplication.CreateBuilder(args.Where(x => x is not ("--bootstrap-owner" or "--setup")).ToArray());
+var addOwner = args.Contains("--add-owner", StringComparer.Ordinal);
+var builder = WebApplication.CreateBuilder(args.Where(x => x is not ("--bootstrap-owner" or "--setup" or "--add-owner")).ToArray());
 var connection = DatabaseConnection.GetConnectionString(builder.Configuration);
 builder.Services.Configure<ForwardedHeadersOptions>(options => {
   options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
@@ -52,6 +53,7 @@ builder.Services.AddRateLimiter(o => {
 });
 var app = builder.Build();
 if (setup) { await Bootstrap.Setup(app.Services); return; }
+if (addOwner) { Environment.ExitCode = await Bootstrap.AddOwner(app.Services) ? 0 : 1; return; }
 if (bootstrapOwner) { await Bootstrap.CreateOwner(app.Services); return; }
 if (!app.Environment.IsDevelopment()) {
   app.UseForwardedHeaders();
