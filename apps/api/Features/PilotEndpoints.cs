@@ -27,7 +27,7 @@ public static class PilotEndpoints {
       var a = await Access.Resolve(h, db); if (a is null) return Access.Denied();
       var records = await (from s in db.Students.AsNoTracking() join school in db.Schools.AsNoTracking() on s.SchoolId equals school.Id
         where s.TenantId == a.TenantId && school.TenantId == a.TenantId
-        orderby s.FullName select new { s.Id, s.FullName, s.SchoolId, SchoolName = school.Name, s.Shift, s.PickupAddress, s.DropoffAddress, s.Active }).ToListAsync();
+        orderby s.FullName select new { s.Id, s.FullName, s.SchoolId, SchoolName = school.Name, s.Shift, s.PickupAddress, DropoffAddress = school.Address, s.Active }).ToListAsync();
       var guardLinks = await (from sg in db.StudentGuardians.AsNoTracking() join gd in db.Guardians.AsNoTracking() on sg.GuardianId equals gd.Id
         where sg.TenantId == a.TenantId && gd.TenantId == a.TenantId
         select new { sg.StudentId, gd.FullName, gd.Phone }).ToListAsync();
@@ -38,13 +38,13 @@ public static class PilotEndpoints {
     g.MapPost("/students", async (StudentInput input, HttpContext h, VanDb db) => {
       var a = await Access.Resolve(h, db); if (a is null) return Access.Denied();
       if (input.FullName?.Trim().Length is not >= 3 or > 150 || input.GuardianName?.Trim().Length is not >= 3 or > 150 || input.GuardianPhone?.Trim().Length is not >= 8 or > 30 ||
-          input.PickupAddress?.Trim().Length is not >= 4 or > 240 || input.DropoffAddress?.Trim().Length is not >= 4 or > 240 ||
-          input.Shift is not ("Manhã" or "Tarde" or "Integral" or "Noite")) return Access.Invalid("Verifique os dados do aluno e responsável.");
+          input.PickupAddress?.Trim().Length is not >= 4 or > 240 || 
+          input.Shift is not ("Manhã" or "Tarde" or "Integral")) return Access.Invalid("Verifique os dados do aluno e responsável.");
       var school = await db.Schools.AsNoTracking().SingleOrDefaultAsync(x => x.Id == input.SchoolId && x.TenantId == a.TenantId && x.Active);
       if (school is null) return Access.Invalid("Escola inválida.");
       await using var tx = await db.Database.BeginTransactionAsync();
       var s = new Student { TenantId = a.TenantId, SchoolId = school.Id, FullName = input.FullName.Trim(), Shift = input.Shift,
-        PickupAddress = input.PickupAddress.Trim(), DropoffAddress = input.DropoffAddress.Trim() };
+        PickupAddress = input.PickupAddress.Trim(), DropoffAddress = school.Address };
       var guardian = new Guardian { TenantId = a.TenantId, FullName = input.GuardianName.Trim(), Phone = input.GuardianPhone.Trim() };
       db.Students.Add(s); db.Guardians.Add(guardian);
       db.StudentGuardians.Add(new StudentGuardian { TenantId = a.TenantId, StudentId = s.Id, GuardianId = guardian.Id });
@@ -184,7 +184,7 @@ public static class PilotEndpoints {
   private static bool TryMonth(string raw, out DateOnly result) => DateOnly.TryParseExact(raw + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out result);
 }
 public sealed record SchoolInput(string Name, string Address);
-public sealed record StudentInput(string FullName, Guid SchoolId, string Shift, string PickupAddress, string DropoffAddress, string GuardianName, string GuardianPhone);
+public sealed record StudentInput(string FullName, Guid SchoolId, string Shift, string PickupAddress, string GuardianName, string GuardianPhone);
 public sealed record ContractInput(Guid StudentId, decimal MonthlyAmount, int DueDay, DateOnly StartsOn, int Installments);
 public sealed record MonthInput(string Month);
 public sealed record PaymentInput(decimal Amount, string Method, string IdempotencyKey);
