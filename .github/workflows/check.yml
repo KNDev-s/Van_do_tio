@@ -32,3 +32,39 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Compilar API
         run: dotnet build apps/api/VanEscolar.Api.csproj -c Release
+  fluxo:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: vanescolar
+          POSTGRES_USER: vanescolar
+          POSTGRES_HOST_AUTH_METHOD: trust # banco descartável do CI
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U vanescolar" --health-interval 5s --health-retries 15
+    env:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__MainDb: Host=localhost;Database=vanescolar;Username=vanescolar
+      BOOTSTRAP_ADMIN_EMAIL: ci@example.com
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Migrations, proprietário e fluxo principal
+        run: |
+          export BOOTSTRAP_ADMIN_PASSWORD="Ci!$(openssl rand -hex 12)Aa1"
+          dotnet build apps/api/VanEscolar.Api.csproj -c Release
+          dll="$PWD/apps/api/bin/Release/net10.0/VanEscolar.Api.dll"
+          dotnet "$dll" --setup
+          dotnet "$dll" --setup
+          dotnet "$dll" --urls http://localhost:5182 > api.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:5182/health/ready && break; sleep 2; done
+          ALLOW_MUTATING_SMOKE=1 BASE_URL=http://localhost:5182 SMOKE_EMAIL="$BOOTSTRAP_ADMIN_EMAIL" SMOKE_PASSWORD="$BOOTSTRAP_ADMIN_PASSWORD" node tests/smoke.mjs || { cat api.log; exit 1; }

@@ -19,6 +19,7 @@ const request = async (path, method='GET', payload) => {
 const expect = (r, code) => {assert.equal(r.status,code,JSON.stringify(r.data));return r.data};
 csrf = expect(await request('/auth/antiforgery'),200).token;
 expect(await request('/auth/login','POST',{email:process.env.SMOKE_EMAIL,password:process.env.SMOKE_PASSWORD}),200);
+csrf = expect(await request('/auth/antiforgery'),200).token; // o token muda com o usuário logado
 expect(await request('/auth/me'),200);
 const stamp=randomUUID().slice(0,8);
 const school=expect(await request('/schools','POST',{name:`Smoke Test ${stamp}`,address:'Rua de teste 101, São Paulo'}),201);

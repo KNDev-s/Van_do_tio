@@ -4,6 +4,19 @@ using VanEscolar.Api.Data;
 using VanEscolar.Api.Domain;
 namespace VanEscolar.Api.Infrastructure;
 public static class Bootstrap {
+  // Executado a cada deploy: aplica migrations pendentes e cria o proprietário só na primeira vez.
+  public static async Task Setup(IServiceProvider services) {
+    using var scope = services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<VanDb>();
+    await db.Database.MigrateAsync();
+    Console.WriteLine("Migrations aplicadas.");
+    if (await db.Tenants.AnyAsync()) return;
+    if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("BOOTSTRAP_ADMIN_EMAIL"))) {
+      Console.WriteLine("Nenhum proprietário criado: defina as variáveis BOOTSTRAP_* e implante novamente.");
+      return;
+    }
+    await CreateOwner(services);
+  }
   public static async Task CreateOwner(IServiceProvider services) {
     using var scope = services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<VanDb>();

@@ -31,7 +31,8 @@ export async function request<T>(path: string, method = 'GET', body?: unknown): 
 }
 export const api = {
   me: () => request<Session>('/auth/me'),
-  login: (email: string, password: string) => request<Session>('/auth/login', 'POST', { email, password }),
+  // O token CSRF é vinculado ao usuário: o obtido antes do login deixa de valer depois dele.
+  login: async (email: string, password: string) => { const session = await request<Session>('/auth/login', 'POST', { email, password }); csrf = null; return session; },
   logout: async () => { await request<void>('/auth/logout', 'POST', {}); csrf = null; },
   schools: () => request<School[]>('/schools'),
   addSchool: (name: string, address: string) => request<School>('/schools', 'POST', { name, address }),
