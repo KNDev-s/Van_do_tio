@@ -108,5 +108,6 @@ app.MapGet("/api/v1/auth/me", async (HttpContext ctx, VanDb db) => {
 }).RequireAuthorization();
 app.MapPost("/api/v1/auth/logout", async (SignInManager<AppUser> signIn) => { await signIn.SignOutAsync(); return Results.NoContent(); }).RequireAuthorization();
 app.MapPilotFeatures();
+app.MapCrudFeatures();
 app.Run();
 public sealed record LoginInput(string Email, string Password);
