@@ -4,3 +4,21 @@
 .row-actions{display:flex;gap:2px;flex-shrink:0}.row-actions .icon-btn{width:32px;height:32px}.row-actions .icon-btn.danger:hover{color:#c74141;background:#fff1f0}.charge-row>div:last-child{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.contracts-panel{margin-top:19px}.student-row .row-actions{margin-left:auto}.school-foot{gap:8px}
 
 .modal-form input.readonly{background:#eef2f7;color:#6b7a90;cursor:not-allowed}
+.trip-filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.segmented{display:flex;background:#e9eff7;border-radius:11px;padding:3px}
+.segmented button{border:0;background:none;padding:9px 20px;border-radius:9px;font:inherit;font-weight:700;color:#6b7a90;cursor:pointer}
+.segmented button.on{background:#fff;color:#116fd8;box-shadow:0 1px 4px #0001}
+.trip-count{display:flex;gap:18px;color:#6b7a90;font-size:13px;margin-bottom:12px}
+.trip-list{display:flex;flex-direction:column;gap:10px}
+.trip-card{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid #e4ebf4;border-left:5px solid #cfd9e6;border-radius:14px;padding:14px 16px}
+.trip-card.boarded{border-left-color:#1f9d63}
+.trip-card.absent{border-left-color:#d9534f}
+.trip-card>div:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.trip-card span{color:#6b7a90;font-size:13px}
+.trip-card em{font-style:normal;font-size:12px;font-weight:700;color:#a86400}
+.trip-actions{display:flex;gap:8px}
+.trip-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:11px;border:1px solid #cfd9e6;background:#fff;font:inherit;font-weight:700;color:#41536b;cursor:pointer}
+.trip-btn.board.on{background:#1f9d63;border-color:#1f9d63;color:#fff}
+.trip-btn.absent.on{background:#d9534f;border-color:#d9534f;color:#fff}
+.trip-btn:disabled{opacity:.6}
+@media(max-width:600px){.trip-actions{width:100%}.trip-btn{flex:1}}

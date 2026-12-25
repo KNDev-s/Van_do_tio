@@ -79,6 +79,15 @@ const away={studentId:st2.id,date:`${month}-06`,period:'Ida',reason:'Consulta'};
 const n1=expect(await request('/absences','POST',away),201);
 expect(await request(`/absences/${n1.id}`,'PUT',{...away,period:'Volta'}),204);
 expect(await request(`/absences/${n1.id}`,'DELETE'),204);
+const trip={studentId:st2.id,date:`${month}-06`,direction:'Ida',status:'Absent'};
+const marks=async()=>expect(await request(`/trip-marks?date=${trip.date}`),200).filter(x=>x.studentId===st2.id);
+expect(await request('/trip-marks','PUT',trip),204);
+expect(await request('/trip-marks','PUT',{...trip,status:'Boarded'}),204);
+assert.deepEqual((await marks()).map(x=>x.status),['Boarded']);
+expect(await request('/trip-marks','PUT',{...trip,status:null}),204);
+assert.equal((await marks()).length,0);
+expect(await request('/trip-marks','PUT',{...trip,direction:'Lado'}),400);
+expect(await request('/trip-marks','PUT',trip),204); // apagar o aluno remove as marcações
 expect(await request(`/students/${st2.id}`,'DELETE'),204);
 expect(await request(`/schools/${s2.id}`,'DELETE'),204);
 console.log('CRUD OK');
@@ -97,6 +106,7 @@ if (process.env.SMOKE_OTHER_EMAIL) {
   expect(await request(`/schools/${school.id}`,'DELETE'),404);
   expect(await request(`/students/${student.id}`,'DELETE'),404);
   expect(await request(`/charges/${charge.id}`,'DELETE'),404);
+  expect(await request('/trip-marks','PUT',{studentId:student.id,date:`${month}-06`,direction:'Ida',status:'Boarded'}),404);
   console.log('ISOLAMENTO OK: o segundo acesso não vê os dados do primeiro.');
 }
 console.log('SMOKE OK (staging): login, CRUD mínimo, billing idempotente, pagamento idempotente, logout.');
