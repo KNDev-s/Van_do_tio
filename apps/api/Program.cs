@@ -110,5 +110,6 @@ app.MapPost("/api/v1/auth/logout", async (SignInManager<AppUser> signIn) => { aw
 app.MapPilotFeatures();
 app.MapCrudFeatures();
 app.MapAdminFeatures();
+app.MapTripFeatures();
 app.Run();
 public sealed record LoginInput(string Email, string Password);

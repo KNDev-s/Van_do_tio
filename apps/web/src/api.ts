@@ -8,6 +8,7 @@ export type Summary = { activeStudents: number; activeSchools: number; expected:
 export type Session = { email: string; operationName: string; isAdmin: boolean };
 export type Client = { id: string; operationName: string; email: string; createdAtUtc: string };
 export type Payment = { id: string; amount: number; method: string; paidAtUtc: string };
+export type TripMark = { studentId: string; direction: 'Ida' | 'Volta'; status: 'Boarded' | 'Absent' };
 export class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
 let csrf: string | null = null;
 async function getCsrf(): Promise<string> {
@@ -39,6 +40,8 @@ export const api = {
   logout: async () => { await request<void>('/auth/logout', 'POST', {}); csrf = null; },
   clients: () => request<Client[]>('/admin/clients'),
   addClient: (input: unknown) => request<void>('/admin/clients', 'POST', input),
+  tripMarks: (date: string) => request<TripMark[]>(`/trip-marks?date=${encodeURIComponent(date)}`),
+  markTrip: (input: { studentId: string; date: string; direction: string; status: string | null }) => request<void>('/trip-marks', 'PUT', input),
   schools: () => request<School[]>('/schools'),
   addSchool: (name: string, address: string) => request<School>('/schools', 'POST', { name, address }),
   students: () => request<Student[]>('/students'),
