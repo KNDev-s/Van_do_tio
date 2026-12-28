@@ -191,6 +191,38 @@ namespace VanEscolar.Api.Data.Migrations
                     b.ToTable("TripMarks");
                 });
 
+            modelBuilder.Entity("VanEscolar.Api.Domain.GuardianLink", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "StudentId")
+                        .IsUnique();
+
+                    b.ToTable("GuardianLinks");
+                });
+
             modelBuilder.Entity("VanEscolar.Api.Domain.AbsenceNotice", b =>
                 {
                     b.Property<Guid>("Id")
@@ -712,6 +744,15 @@ namespace VanEscolar.Api.Data.Migrations
                 });
 
             modelBuilder.Entity("VanEscolar.Api.Domain.TripMark", b =>
+                {
+                    b.HasOne("VanEscolar.Api.Domain.Student", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("VanEscolar.Api.Domain.GuardianLink", b =>
                 {
                     b.HasOne("VanEscolar.Api.Domain.Student", null)
                         .WithMany()

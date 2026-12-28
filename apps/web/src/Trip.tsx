@@ -21,7 +21,7 @@ export default function Trip({ students }: { students: Student[] }) {
   const [saving, setSaving] = useState(''); const [error, setError] = useState(''); const [closing, setClosing] = useState(false);
   const date = today();
   const marks = useQuery({ queryKey: ['trip-marks', date], queryFn: () => api.tripMarks(date) });
-  const notices = useQuery({ queryKey: ['absences', date], queryFn: () => api.absences(date) });
+  const notices = useQuery({ queryKey: ['absences', date], queryFn: () => api.absences(date), refetchInterval: 60_000 });
   const list = students.filter(s => s.active && rides(s, shift, direction))
     .sort((a, b) => a.schoolName.localeCompare(b.schoolName) || a.fullName.localeCompare(b.fullName));
   const statusOf = (id: string, way: Direction) => marks.data?.find(m => m.studentId === id && m.direction === way)?.status;

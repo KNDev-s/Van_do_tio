@@ -16,6 +16,7 @@ public sealed class VanDb(DbContextOptions<VanDb> options) : IdentityDbContext<A
   public DbSet<Expense> Expenses => Set<Expense>();
   public DbSet<AbsenceNotice> Absences => Set<AbsenceNotice>();
   public DbSet<TripMark> TripMarks => Set<TripMark>();
+  public DbSet<GuardianLink> GuardianLinks => Set<GuardianLink>();
   public DbSet<AuditEvent> Audits => Set<AuditEvent>();
   protected override void OnModelCreating(ModelBuilder b) {
     base.OnModelCreating(b);
@@ -36,6 +37,9 @@ public sealed class VanDb(DbContextOptions<VanDb> options) : IdentityDbContext<A
     b.Entity<AbsenceNotice>().HasIndex(x => new {x.TenantId, x.Date});
     b.Entity<TripMark>().HasIndex(x => new {x.TenantId, x.Date, x.Direction, x.StudentId}).IsUnique();
     b.Entity<TripMark>().HasOne<Student>().WithMany().HasForeignKey(x => x.StudentId).OnDelete(DeleteBehavior.Restrict);
+    b.Entity<GuardianLink>().HasIndex(x => x.TokenHash).IsUnique();
+    b.Entity<GuardianLink>().HasIndex(x => new {x.TenantId, x.StudentId}).IsUnique();
+    b.Entity<GuardianLink>().HasOne<Student>().WithMany().HasForeignKey(x => x.StudentId).OnDelete(DeleteBehavior.Restrict);
     b.Entity<AuditEvent>().HasIndex(x => new {x.TenantId, x.OccurredAtUtc});
     b.Entity<Student>().HasOne<School>().WithMany().HasForeignKey(x => x.SchoolId).OnDelete(DeleteBehavior.Restrict);
     b.Entity<Guardian>().HasIndex(x => new {x.TenantId, x.Phone});
