@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 namespace VanEscolar.Api.Domain;
 public sealed class AppUser : IdentityUser<Guid> { }
-public sealed class Tenant { public Guid Id { get; set; } = Guid.NewGuid(); public string DisplayName { get; set; } = ""; public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow; }
+public sealed class Tenant { public Guid Id { get; set; } = Guid.NewGuid(); public string DisplayName { get; set; } = ""; public string PixKey { get; set; } = ""; public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow; }
 public sealed class Membership { public Guid Id { get; set; } = Guid.NewGuid(); public Guid TenantId { get; set; } public Guid UserId { get; set; } public string Role { get; set; } = "TenantOwner"; public bool Active { get; set; } = true; }
 public sealed class School { public Guid Id { get; set; } = Guid.NewGuid(); public Guid TenantId { get; set; } public string Name { get; set; } = ""; public string Address { get; set; } = ""; public bool Active { get; set; } = true; }
 public sealed class Student { public Guid Id { get; set; } = Guid.NewGuid(); public Guid TenantId { get; set; } public Guid SchoolId { get; set; } public string FullName { get; set; } = ""; public string Shift { get; set; } = "Manhã"; public string PickupAddress { get; set; } = ""; public string DropoffAddress { get; set; } = ""; public bool Active { get; set; } = true; }

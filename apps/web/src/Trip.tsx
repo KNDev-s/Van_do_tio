@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, BusFront, Check, Flag, LogOut, RefreshCcw, UserX, X } from 'lucide-react';
+import { AlertCircle, BusFront, Check, Flag, LogOut, MessageCircle, RefreshCcw, UserX, X } from 'lucide-react';
+import { firstName, whatsappLink } from './whatsapp';
 import { api, today, type Student, type TripMark } from './api';
 
 type Shift = 'Manhã' | 'Tarde';
@@ -14,6 +15,17 @@ function suggested(): [Shift, Direction] {
 // Quem é integral vai pela manhã e volta à tarde.
 const rides = (s: Student, shift: Shift, direction: Direction) =>
   s.shift === shift || (s.shift === 'Integral' && ((shift === 'Manhã' && direction === 'Ida') || (shift === 'Tarde' && direction === 'Volta')));
+
+// Texto para o responsável conforme o momento da viagem.
+function notify(s: Student, direction: Direction, status?: TripMark['status']) {
+  const name = firstName(s.fullName);
+  if (status === 'Absent') return null;
+  const text = status === 'Boarded' ? `${name} já está na van.`
+    : status === 'Dropped' ? (direction === 'Ida' ? `${name} desceu na escola.` : `${name} foi entregue.`)
+    : direction === 'Ida' ? `Estou chegando para buscar ${name}.` : `Vou buscar ${name} na escola agora.`;
+  const href = whatsappLink(s.guardianPhone || '', `Olá! ${text}`);
+  return href && { href, label: status === 'Boarded' ? 'Avisar embarque' : status === 'Dropped' ? 'Avisar chegada' : 'Avisar que estou indo' };
+}
 
 export default function Trip({ students }: { students: Student[] }) {
   const queryClient = useQueryClient();
@@ -58,10 +70,12 @@ export default function Trip({ students }: { students: Student[] }) {
         const status = statusOf(s.id, direction);
         const notice = notices.data?.find(n => n.studentId === s.id && (n.period === direction || n.period === 'Dia inteiro'));
         const missedGoing = direction === 'Volta' && statusOf(s.id, 'Ida') === 'Absent';
+        const message = notify(s, direction, status);
         return <div className={'trip-card ' + (status?.toLowerCase() || '')} key={s.id}>
           <div><strong>{s.fullName}</strong><span>{direction === 'Ida' ? s.pickupAddress : s.schoolName}</span>
             {notice && <em>Avisaram que não vai{notice.reason ? ': ' + notice.reason : ''}</em>}
-            {missedGoing && <em>Não veio na ida. Confirme antes de esperar.</em>}</div>
+            {missedGoing && <em>Não veio na ida. Confirme antes de esperar.</em>}
+            {message && <a className="whats" href={message.href} target="_blank" rel="noreferrer"><MessageCircle size={14}/> {message.label}</a>}</div>
           <div className="trip-actions">
             <button type="button" className={'trip-btn board' + (rode(s.id) ? ' on' : '')} aria-pressed={rode(s.id)} aria-label={'Embarcou: ' + s.fullName} disabled={!!saving || status === 'Dropped'} onClick={() => set(s.id, status === 'Boarded' ? null : 'Boarded')}><Check size={18}/> Embarcou</button>
             {rode(s.id)

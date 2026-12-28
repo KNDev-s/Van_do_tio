@@ -35,3 +35,8 @@
 .guardian-card{background:#fff;border:1px solid #e4ebf4;border-radius:14px;padding:18px;margin-top:16px}
 .guardian-card h2{font-size:15px;margin:0 0 8px}
 .guardian-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #edf1f7}
+.whats{display:inline-flex;align-items:center;gap:5px;margin-top:4px;font-size:12px;font-weight:700;color:#158a52;text-decoration:none}
+a.text-link{text-decoration:none}
+.pix-form{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}
+.pix-form label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#41536b}
+.pix-form input{min-width:240px;padding:10px 12px;border:1px solid #cfd9e6;border-radius:10px;font:inherit}
