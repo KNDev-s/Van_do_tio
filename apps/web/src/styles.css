@@ -30,3 +30,8 @@
 @media(max-height:820px){.sidebar{padding-top:18px;padding-bottom:12px}.nav-label{margin:22px 12px 9px}.side-nav{gap:3px}.nav-item{padding:9px 14px}.account{padding:9px 4px}.logout{padding:7px 4px}}
 .trip-btn.drop.on{background:#116fd8;border-color:#116fd8;color:#fff}
 .trip-close{margin-top:16px;width:100%;justify-content:center;min-height:48px}
+.guardian{max-width:460px;margin:0 auto;padding:26px 16px 50px}
+.guardian h1{margin:26px 0 4px}
+.guardian-card{background:#fff;border:1px solid #e4ebf4;border-radius:14px;padding:18px;margin-top:16px}
+.guardian-card h2{font-size:15px;margin:0 0 8px}
+.guardian-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #edf1f7}

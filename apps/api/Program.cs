@@ -50,6 +50,8 @@ builder.Services.AddProblemDetails();
 builder.Services.AddRateLimiter(o => {
   o.RejectionStatusCode = 429;
   o.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "anonymous", _ => new FixedWindowRateLimiterOptions { PermitLimit = 8, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
+  // Separado por link: o proxy faz todos chegarem com o mesmo IP.
+  o.AddPolicy("guardian", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Request.Headers[GuardianEndpoints.Header].ToString(), _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
 });
 var app = builder.Build();
 if (setup) { await Bootstrap.Setup(app.Services); return; }
@@ -111,5 +113,6 @@ app.MapPilotFeatures();
 app.MapCrudFeatures();
 app.MapAdminFeatures();
 app.MapTripFeatures();
+app.MapGuardianFeatures();
 app.Run();
 public sealed record LoginInput(string Email, string Password);

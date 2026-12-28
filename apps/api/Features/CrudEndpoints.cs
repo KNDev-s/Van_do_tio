@@ -56,6 +56,7 @@ public static class CrudEndpoints {
       var guardianIds = links.Select(x => x.GuardianId).ToArray();
       var orphans = await db.Guardians.Where(x => x.TenantId == a.TenantId && guardianIds.Contains(x.Id) && !db.StudentGuardians.Any(l => l.GuardianId == x.Id && l.StudentId != id)).ToListAsync();
       db.TripMarks.RemoveRange(await db.TripMarks.Where(x => x.TenantId == a.TenantId && x.StudentId == id).ToListAsync());
+      db.GuardianLinks.RemoveRange(await db.GuardianLinks.Where(x => x.TenantId == a.TenantId && x.StudentId == id).ToListAsync());
       db.Absences.RemoveRange(await db.Absences.Where(x => x.TenantId == a.TenantId && x.StudentId == id).ToListAsync());
       db.StudentGuardians.RemoveRange(links); db.Guardians.RemoveRange(orphans); db.Students.Remove(s);
       Access.Audit(db, a, "Delete", "Student", id); await db.SaveChangesAsync();

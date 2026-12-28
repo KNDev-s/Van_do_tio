@@ -90,6 +90,19 @@ expect(await request('/trip-marks','PUT',{...trip,status:null}),204);
 assert.equal((await marks()).length,0);
 expect(await request('/trip-marks','PUT',{...trip,direction:'Lado'}),400);
 expect(await request('/trip-marks','PUT',trip),204); // apagar o aluno remove as marcações
+const {token}=expect(await request(`/students/${st2.id}/guardian-link`,'POST',{}),200);
+const parent=async(path,method='GET',body,key=token)=>{const h={accept:'application/json','x-guardian-token':key,cookie:[...cookies.entries()].map(([k,v])=>`${k}=${v}`).join('; ')};
+  if(method!=='GET'){h['content-type']='application/json';h['x-csrf-token']=csrf;}
+  const r=await fetch(`${base}/api/v1/guardian${path}`,{method,headers:h,body:body&&JSON.stringify(body)});const t=await r.text();let data;try{data=JSON.parse(t)}catch{data=t}return {status:r.status,data};};
+const seen=expect(await parent(''),200);assert.equal(seen.studentName,'Aluno');
+expect(await parent('','GET',undefined,'x'.repeat(43)),404);
+expect(await parent('/absences','POST',{date:seen.today,period:'Ida'}),204);
+expect(await parent('/absences','POST',{date:'2020-01-01',period:'Ida'}),400);
+const [own]=expect(await parent(''),200).notices;assert.ok(own.canCancel);
+expect(await parent(`/absences/${own.id}`,'DELETE'),204);
+expect(await request(`/students/${st2.id}/guardian-link`,'DELETE'),204);
+expect(await parent(''),404);
+expect(await request(`/students/${st2.id}/guardian-link`,'POST',{}),200); // apagar o aluno remove o link
 expect(await request(`/students/${st2.id}`,'DELETE'),204);
 expect(await request(`/schools/${s2.id}`,'DELETE'),204);
 console.log('CRUD OK');
@@ -108,6 +121,7 @@ if (process.env.SMOKE_OTHER_EMAIL) {
   expect(await request(`/schools/${school.id}`,'DELETE'),404);
   expect(await request(`/students/${student.id}`,'DELETE'),404);
   expect(await request(`/charges/${charge.id}`,'DELETE'),404);
+  expect(await request(`/students/${student.id}/guardian-link`,'POST',{}),404);
   expect(await request('/trip-marks','PUT',{studentId:student.id,date:`${month}-06`,direction:'Ida',status:'Boarded'}),404);
   console.log('ISOLAMENTO OK: o segundo acesso não vê os dados do primeiro.');
 }
