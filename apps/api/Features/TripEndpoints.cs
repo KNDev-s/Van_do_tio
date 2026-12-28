@@ -17,7 +17,7 @@ public static class TripEndpoints {
     // Status nulo desfaz a marcação (o aluno volta a ficar pendente).
     g.MapPut("/trip-marks", async (TripMarkInput input, HttpContext h, VanDb db) => {
       var a = await Access.Resolve(h, db); if (a is null) return Access.Denied();
-      if (input.Direction is not ("Ida" or "Volta") || input.Status is not (null or "Boarded" or "Absent") || input.Date == default) return Access.Invalid("Marcação inválida.");
+      if (input.Direction is not ("Ida" or "Volta") || input.Status is not (null or "Boarded" or "Absent" or "Dropped") || input.Date == default) return Access.Invalid("Marcação inválida.");
       if (!await db.Students.AnyAsync(x => x.Id == input.StudentId && x.TenantId == a.TenantId)) return Access.Missing();
       var mark = await db.TripMarks.SingleOrDefaultAsync(x => x.TenantId == a.TenantId && x.Date == input.Date && x.Direction == input.Direction && x.StudentId == input.StudentId);
       if (input.Status is null) { if (mark is not null) db.TripMarks.Remove(mark); }

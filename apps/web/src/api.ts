@@ -8,7 +8,7 @@ export type Summary = { activeStudents: number; activeSchools: number; expected:
 export type Session = { email: string; operationName: string; isAdmin: boolean };
 export type Client = { id: string; operationName: string; email: string; createdAtUtc: string };
 export type Payment = { id: string; amount: number; method: string; paidAtUtc: string };
-export type TripMark = { studentId: string; direction: 'Ida' | 'Volta'; status: 'Boarded' | 'Absent' };
+export type TripMark = { studentId: string; direction: 'Ida' | 'Volta'; status: 'Boarded' | 'Absent' | 'Dropped' };
 export class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
 let csrf: string | null = null;
 async function getCsrf(): Promise<string> {

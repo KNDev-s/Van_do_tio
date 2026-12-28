@@ -28,3 +28,5 @@
 .nav-item{flex-shrink:0}
 .brand,.nav-label,.sidebar-bottom{flex-shrink:0}
 @media(max-height:820px){.sidebar{padding-top:18px;padding-bottom:12px}.nav-label{margin:22px 12px 9px}.side-nav{gap:3px}.nav-item{padding:9px 14px}.account{padding:9px 4px}.logout{padding:7px 4px}}
+.trip-btn.drop.on{background:#116fd8;border-color:#116fd8;color:#fff}
+.trip-close{margin-top:16px;width:100%;justify-content:center;min-height:48px}

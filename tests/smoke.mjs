@@ -84,6 +84,8 @@ const marks=async()=>expect(await request(`/trip-marks?date=${trip.date}`),200).
 expect(await request('/trip-marks','PUT',trip),204);
 expect(await request('/trip-marks','PUT',{...trip,status:'Boarded'}),204);
 assert.deepEqual((await marks()).map(x=>x.status),['Boarded']);
+expect(await request('/trip-marks','PUT',{...trip,status:'Dropped'}),204);
+assert.deepEqual((await marks()).map(x=>x.status),['Dropped']);
 expect(await request('/trip-marks','PUT',{...trip,status:null}),204);
 assert.equal((await marks()).length,0);
 expect(await request('/trip-marks','PUT',{...trip,direction:'Lado'}),400);
