@@ -1,5 +1,5 @@
 export type School = { id: string; name: string; address: string; active: boolean };
-export type Student = { id: string; fullName: string; schoolId: string; schoolName: string; shift: string; pickupAddress: string; dropoffAddress: string; guardianName: string; guardianPhone: string; active: boolean };
+export type Student = { id: string; fullName: string; schoolId: string; schoolName: string; shift: string; pickupAddress: string; dropoffAddress: string; guardianName: string; guardianPhone: string; active: boolean; pickupLat?: number | null; pickupLng?: number | null };
 export type Contract = { id: string; studentId: string; studentName: string; monthlyAmount: number; dueDay: number; startsOn: string; installments: number; status: string };
 export type Charge = { id: string; studentId: string; studentName: string; competence: string; dueDate: string; amount: number; paidAmount: number; status: string };
 export type Expense = { id: string; category: string; description: string; amount: number; date: string; status: string };
@@ -8,7 +8,7 @@ export type Summary = { activeStudents: number; activeSchools: number; expected:
 export type Session = { email: string; operationName: string; isAdmin: boolean };
 export type Client = { id: string; operationName: string; email: string; createdAtUtc: string };
 export type Payment = { id: string; amount: number; method: string; paidAtUtc: string };
-export type TripMark = { studentId: string; direction: 'Ida' | 'Volta'; status: 'Boarded' | 'Absent' | 'Dropped' };
+export type TripMark = { studentId: string; direction: 'Ida' | 'Volta'; status: 'Boarded' | 'Absent' | 'Dropped' | 'WithParents' };
 export type GuardianView = { studentName: string; operationName: string; today: string; notices: { id: string; date: string; period: string; canCancel: boolean }[] };
 export class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
 let csrf: string | null = null;
@@ -47,6 +47,7 @@ export const api = {
   revokeGuardianLink: (studentId: string) => request<void>(`/students/${studentId}/guardian-link`, 'DELETE'),
   settings: () => request<{ pixKey: string }>('/settings'),
   saveSettings: (pixKey: string) => request<void>('/settings', 'PUT', { pixKey }),
+  savePickupPoint: (studentId: string, lat: number | null, lng: number | null) => request<void>(`/students/${studentId}/pickup-point`, 'PUT', { lat, lng }),
   schools: () => request<School[]>('/schools'),
   addSchool: (name: string, address: string) => request<School>('/schools', 'POST', { name, address }),
   students: () => request<Student[]>('/students'),

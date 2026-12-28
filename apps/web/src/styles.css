@@ -40,3 +40,14 @@ a.text-link{text-decoration:none}
 .pix-form{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}
 .pix-form label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#41536b}
 .pix-form input{min-width:240px;padding:10px 12px;border:1px solid #cfd9e6;border-radius:10px;font:inherit}
+.proximity{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #e4ebf4;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.proximity input{width:18px;height:18px}
+.proximity span{display:flex;flex-direction:column;gap:2px}
+.proximity small{color:#6b7a90}
+.spot{align-self:flex-start;padding:4px 0;font-size:12px}
+.modal.prompt{display:flex;flex-direction:column;gap:12px;padding:22px;text-align:center}
+.prompt-btn{min-height:60px;border-radius:14px;border:1px solid #cfd9e6;background:#fff;font:inherit;font-size:17px;font-weight:800;color:#41536b}
+.prompt-btn.board{background:#1f9d63;border-color:#1f9d63;color:#fff}
+.prompt-btn.absent{background:#d9534f;border-color:#d9534f;color:#fff}
+.prompt-bar{height:5px;background:#e9eff7;border-radius:3px;overflow:hidden}
+.prompt-bar span{display:block;height:100%;background:#116fd8;transition:width 1s linear}
