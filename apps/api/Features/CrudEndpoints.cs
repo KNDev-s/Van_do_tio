@@ -40,6 +40,8 @@ public static class CrudEndpoints {
       var school = await db.Schools.AsNoTracking().SingleOrDefaultAsync(x => x.Id == input.SchoolId && x.TenantId == a.TenantId && x.Active);
       if (school is null) return Access.Invalid("Escola inválida.");
       s.FullName = input.FullName.Trim(); s.SchoolId = input.SchoolId; s.Shift = input.Shift;
+      // Endereço novo invalida o ponto salvo da casa.
+      if (s.PickupAddress != input.PickupAddress.Trim()) { s.PickupLat = null; s.PickupLng = null; }
       s.PickupAddress = input.PickupAddress.Trim(); s.DropoffAddress = school.Address; // o desembarque é sempre na escola
       var guardian = await (from sg in db.StudentGuardians join gd in db.Guardians on sg.GuardianId equals gd.Id
         where sg.TenantId == a.TenantId && gd.TenantId == a.TenantId && sg.StudentId == id select gd).FirstOrDefaultAsync();

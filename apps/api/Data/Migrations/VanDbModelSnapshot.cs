@@ -584,6 +584,12 @@ namespace VanEscolar.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<double?>("PickupLat")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("PickupLng")
+                        .HasColumnType("double precision");
+
                     b.Property<Guid>("SchoolId")
                         .HasColumnType("uuid");
 

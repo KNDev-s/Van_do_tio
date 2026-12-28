@@ -90,6 +90,13 @@ expect(await request('/trip-marks','PUT',{...trip,status:null}),204);
 assert.equal((await marks()).length,0);
 expect(await request('/trip-marks','PUT',{...trip,direction:'Lado'}),400);
 expect(await request('/trip-marks','PUT',trip),204); // apagar o aluno remove as marcações
+const spot=async()=>expect(await request('/students'),200).find(x=>x.id===st2.id);
+expect(await request(`/students/${st2.id}/pickup-point`,'PUT',{lat:-23.55,lng:-46.63}),204);
+assert.equal((await spot()).pickupLat,-23.55);
+expect(await request(`/students/${st2.id}/pickup-point`,'PUT',{lat:-23.55,lng:null}),400);
+expect(await request(`/students/${st2.id}`,'PUT',{...kid,pickupAddress:'Rua Nova, 9'}),204);
+assert.equal((await spot()).pickupLat,null);
+expect(await request('/trip-marks','PUT',{...trip,status:'WithParents'}),204);
 const {token}=expect(await request(`/students/${st2.id}/guardian-link`,'POST',{}),200);
 const parent=async(path,method='GET',body,key=token)=>{const h={accept:'application/json','x-guardian-token':key,cookie:[...cookies.entries()].map(([k,v])=>`${k}=${v}`).join('; ')};
   if(method!=='GET'){h['content-type']='application/json';h['x-csrf-token']=csrf;}
@@ -125,6 +132,7 @@ if (process.env.SMOKE_OTHER_EMAIL) {
   expect(await request(`/students/${student.id}`,'DELETE'),404);
   expect(await request(`/charges/${charge.id}`,'DELETE'),404);
   expect(await request(`/students/${student.id}/guardian-link`,'POST',{}),404);
+  expect(await request(`/students/${student.id}/pickup-point`,'PUT',{lat:1,lng:1}),404);
   expect(await request('/trip-marks','PUT',{studentId:student.id,date:`${month}-06`,direction:'Ida',status:'Boarded'}),404);
   console.log('ISOLAMENTO OK: o segundo acesso não vê os dados do primeiro.');
 }

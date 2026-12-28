@@ -27,12 +27,12 @@ public static class PilotEndpoints {
       var a = await Access.Resolve(h, db); if (a is null) return Access.Denied();
       var records = await (from s in db.Students.AsNoTracking() join school in db.Schools.AsNoTracking() on s.SchoolId equals school.Id
         where s.TenantId == a.TenantId && school.TenantId == a.TenantId
-        orderby s.FullName select new { s.Id, s.FullName, s.SchoolId, SchoolName = school.Name, s.Shift, s.PickupAddress, DropoffAddress = school.Address, s.Active }).ToListAsync();
+        orderby s.FullName select new { s.Id, s.FullName, s.SchoolId, SchoolName = school.Name, s.Shift, s.PickupAddress, DropoffAddress = school.Address, s.Active, s.PickupLat, s.PickupLng }).ToListAsync();
       var guardLinks = await (from sg in db.StudentGuardians.AsNoTracking() join gd in db.Guardians.AsNoTracking() on sg.GuardianId equals gd.Id
         where sg.TenantId == a.TenantId && gd.TenantId == a.TenantId
         select new { sg.StudentId, gd.FullName, gd.Phone }).ToListAsync();
       var guardianByStudent = guardLinks.GroupBy(x => x.StudentId).ToDictionary(x => x.Key, x => x.First());
-      return Results.Ok(records.Select(s => new { s.Id, s.FullName, s.SchoolId, s.SchoolName, s.Shift, s.PickupAddress, s.DropoffAddress, s.Active,
+      return Results.Ok(records.Select(s => new { s.Id, s.FullName, s.SchoolId, s.SchoolName, s.Shift, s.PickupAddress, s.DropoffAddress, s.Active, s.PickupLat, s.PickupLng,
         GuardianName = guardianByStudent.GetValueOrDefault(s.Id)?.FullName ?? "", GuardianPhone = guardianByStudent.GetValueOrDefault(s.Id)?.Phone ?? "" }));
     });
     g.MapPost("/students", async (StudentInput input, HttpContext h, VanDb db) => {
