@@ -114,5 +114,6 @@ app.MapCrudFeatures();
 app.MapAdminFeatures();
 app.MapTripFeatures();
 app.MapGuardianFeatures();
+app.MapSettingsFeatures();
 app.Run();
 public sealed record LoginInput(string Email, string Password);

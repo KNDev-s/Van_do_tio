@@ -105,6 +105,8 @@ expect(await parent(''),404);
 expect(await request(`/students/${st2.id}/guardian-link`,'POST',{}),200); // apagar o aluno remove o link
 expect(await request(`/students/${st2.id}`,'DELETE'),204);
 expect(await request(`/schools/${s2.id}`,'DELETE'),204);
+expect(await request('/settings','PUT',{pixKey:'pix@exemplo.com'}),204);
+assert.equal(expect(await request('/settings'),200).pixKey,'pix@exemplo.com');
 console.log('CRUD OK');
 expect(await request('/auth/logout','POST',{}),204);
 const unauth=await request('/auth/me');assert.equal(unauth.status,401);
@@ -115,6 +117,7 @@ if (process.env.SMOKE_OTHER_EMAIL) {
   csrf = expect(await request('/auth/antiforgery'),200).token;
   assert.equal(expect(await request('/auth/me'),200).isAdmin,false);
   expect(await request('/admin/clients'),403);
+  assert.equal(expect(await request('/settings'),200).pixKey,'');
   expect(await request('/admin/clients','POST',client),403);
   for (const path of ['/schools','/students','/contracts',`/charges?month=${month}`]) assert.deepEqual(expect(await request(path),200),[],`Outro acesso enxergou ${path}`);
   expect(await request(`/schools/${school.id}`,'PUT',{name:'Invasao',address:'Rua X, 1'}),404);
