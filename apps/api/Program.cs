@@ -15,7 +15,9 @@ var builder = WebApplication.CreateBuilder(args.Where(x => x is not ("--bootstra
 var connection = DatabaseConnection.GetConnectionString(builder.Configuration);
 builder.Services.Configure<ForwardedHeadersOptions>(options => {
   options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-  options.ForwardLimit = 1;
+  // Dois saltos em produção: proxy do Coolify e Nginx do serviço web. Com 1, o IP visto seria o do proxy,
+  // igual para todos, e o limite de login seria dividido entre os usuários.
+  options.ForwardLimit = 2;
   // Coolify's proxy is the only public ingress; the API has no public domain or host port.
   options.KnownNetworks.Clear();
   options.KnownProxies.Clear();
@@ -50,7 +52,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddRateLimiter(o => {
   o.RejectionStatusCode = 429;
   o.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "anonymous", _ => new FixedWindowRateLimiterOptions { PermitLimit = 8, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
-  // Separado por link: o proxy faz todos chegarem com o mesmo IP.
+  // Separado por link, para um responsável não consumir o limite de outro na mesma rede.
   o.AddPolicy("guardian", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Request.Headers[GuardianEndpoints.Header].ToString(), _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
 });
 var app = builder.Build();
